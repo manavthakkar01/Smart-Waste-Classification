@@ -1,0 +1,65 @@
+# Smart Waste Classification — .gitignore
+
+# ─── Python ───────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ─── Virtual environments ─────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ─── Dataset & large files ────────────────────────
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# ─── Trained model weights ────────────────────────
+models/*.keras
+models/*.h5
+models/*.pkl
+!models/.gitkeep
+
+# ─── Outputs ──────────────────────────────────────
+outputs/**
+!outputs/.gitkeep
+
+# ─── Jupyter & notebooks ──────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ─── Testing & coverage ───────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+*.coveragerc
+
+# ─── IDE & OS ─────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ─── Environment & secrets ────────────────────────
+.env
+*.pem
+*.key
+
+# ─── Logs ─────────────────────────────────────────
+*.log
+logs/
+
+# ─── Streamlit cache ──────────────────────────────
+.streamlit/

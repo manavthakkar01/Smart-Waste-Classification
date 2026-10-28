@@ -1,0 +1,127 @@
+{
+  "cardboard": {
+    "icon": "📦",
+    "color": "#8B4513",
+    "disposal": "Recycle",
+    "bin_color": "Blue / Paper Bin",
+    "tips": [
+      "Flatten all cardboard boxes before placing in the recycling bin.",
+      "Keep cardboard dry — wet cardboard is often not accepted at recycling facilities.",
+      "Remove tape, staples, and plastic inserts where possible.",
+      "Pizza boxes with heavy grease stains should go in general waste.",
+      "Cardboard tubes (paper towel rolls, toilet paper rolls) are usually accepted."
+    ],
+    "not_accepted": [
+      "Waxed or laminated cardboard packaging",
+      "Heavily soiled or greasy cardboard",
+      "Cardboard contaminated with food waste"
+    ],
+    "environmental_impact": "Recycling 1 tonne of cardboard saves approximately 17 trees and reduces landfill use significantly.",
+    "disclaimer": "Recycling rules vary by municipality. Always check your local guidelines."
+  },
+  "glass": {
+    "icon": "🍾",
+    "color": "#4682B4",
+    "disposal": "Recycle",
+    "bin_color": "Green / Glass Bin",
+    "tips": [
+      "Rinse glass bottles and jars to remove food residue.",
+      "Remove metal lids — they can usually be recycled separately.",
+      "Do NOT break glass before recycling; whole items are easier to process.",
+      "Clear, green, and brown glass bottles and jars are widely accepted.",
+      "Check if your local facility accepts coloured glass separately."
+    ],
+    "not_accepted": [
+      "Mirrors and window glass (different composition)",
+      "Pyrex and heat-resistant cookware glass",
+      "Light bulbs (standard and fluorescent)",
+      "Broken glass (unless designated drop-off exists)"
+    ],
+    "environmental_impact": "Glass is 100% recyclable and can be recycled endlessly without loss of quality.",
+    "disclaimer": "Recycling rules vary by municipality. Always check your local guidelines."
+  },
+  "metal": {
+    "icon": "🥫",
+    "color": "#708090",
+    "disposal": "Recycle",
+    "bin_color": "Blue / Mixed Recycling Bin",
+    "tips": [
+      "Rinse cans and tins to remove food residue.",
+      "Aluminium cans and steel food cans are widely accepted.",
+      "Crush aluminium cans to save space if your facility allows it.",
+      "Separate lids and small metal parts from glass containers.",
+      "Aerosol cans are usually accepted when empty and depressurised."
+    ],
+    "not_accepted": [
+      "Paint cans with residual paint",
+      "Pressurised gas cylinders",
+      "Scrap metal with hazardous coatings",
+      "Electronic waste containing metals (take to e-waste collection)"
+    ],
+    "environmental_impact": "Recycling aluminium saves up to 95% of the energy needed to produce it from raw ore.",
+    "disclaimer": "Recycling rules vary by municipality. Always check your local guidelines."
+  },
+  "paper": {
+    "icon": "📄",
+    "color": "#F5F5DC",
+    "disposal": "Recycle",
+    "bin_color": "Blue / Paper Bin",
+    "tips": [
+      "Keep paper clean and dry before recycling.",
+      "Newspapers, office paper, envelopes, and magazines are usually accepted.",
+      "Shredded paper can often be recycled in a sealed bag.",
+      "Remove plastic windows from envelopes where possible.",
+      "Cardboard and paper are often collected together — check locally."
+    ],
+    "not_accepted": [
+      "Tissues, paper towels, and napkins (usually composted, not recycled)",
+      "Waxed or laminated paper",
+      "Receipts (thermal paper contains BPA)",
+      "Paper contaminated with food or liquid"
+    ],
+    "environmental_impact": "Recycling 1 tonne of paper saves approximately 17 trees and 26,000 litres of water.",
+    "disclaimer": "Recycling rules vary by municipality. Always check your local guidelines."
+  },
+  "plastic": {
+    "icon": "🧴",
+    "color": "#32CD32",
+    "disposal": "Recycle (check resin code)",
+    "bin_color": "Yellow / Mixed Recycling Bin",
+    "tips": [
+      "Check the resin identification code (triangle with number 1–7) on the bottom.",
+      "PET (1) and HDPE (2) are the most widely recycled plastics.",
+      "Rinse containers to remove food residue.",
+      "Leave bottle caps on unless instructed otherwise locally.",
+      "Soft/flexible plastics (bags, film) usually require a separate drop-off point."
+    ],
+    "not_accepted": [
+      "Polystyrene foam (EPS) — check for specialist collection",
+      "Plastic bags and cling wrap in standard bins",
+      "Multi-layer packaging (e.g., crisp packets)",
+      "PVC (code 3) in many facilities"
+    ],
+    "environmental_impact": "Only about 9% of all plastic ever produced has been recycled. Proper sorting significantly increases this rate.",
+    "disclaimer": "Plastic recycling acceptance varies widely. Always check your local guidelines and the resin code."
+  },
+  "trash": {
+    "icon": "🗑️",
+    "color": "#808080",
+    "disposal": "General Waste",
+    "bin_color": "Black / General Waste Bin",
+    "tips": [
+      "Use this category for items that cannot be identified as recyclable.",
+      "Reduce waste generation where possible — refuse, reduce, reuse before recycling.",
+      "Check whether the item might qualify for specialist recycling (e-waste, batteries, textiles).",
+      "Composting is an option for organic food waste where available.",
+      "Hazardous waste (paint, chemicals, batteries) should go to designated collection points."
+    ],
+    "not_accepted": [
+      "Hazardous waste in standard bins",
+      "Electronic waste in standard bins",
+      "Medical waste in standard bins",
+      "Batteries in standard bins"
+    ],
+    "environmental_impact": "Reducing what goes to landfill lowers methane emissions and conserves resources.",
+    "disclaimer": "If you are unsure, check your local council or waste management authority for guidance."
+  }
+}

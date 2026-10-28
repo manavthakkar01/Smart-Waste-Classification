@@ -1,0 +1,84 @@
+# ─────────────────────────────────────────────────────────────
+# Smart Waste Classification — Training Configuration
+# ─────────────────────────────────────────────────────────────
+
+# Paths (relative to project root)
+paths:
+  dataset_root: "data/garbage"           # parent folder containing the 6 class dirs
+  processed_dir: "data/processed"
+  model_dir: "models"
+  outputs_dir: "outputs"
+  best_model: "models/best_model.keras"
+  class_names_file: "models/class_names.json"
+  history_file: "outputs/training_history.json"
+
+# Dataset settings
+dataset:
+  classes:
+    - cardboard
+    - glass
+    - metal
+    - paper
+    - plastic
+    - trash
+  image_size: [224, 224]
+  channels: 3
+  val_split: 0.15      # fraction of total data held for validation
+  test_split: 0.15     # fraction of total data held for testing
+  random_seed: 42
+  supported_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+    - .bmp
+    - .gif
+
+# Model settings
+model:
+  architecture: "MobileNetV2"
+  input_shape: [224, 224, 3]
+  weights: "imagenet"        # use null to skip pretrained weights
+  dropout_rate: 0.3
+  dense_units: 128
+  num_classes: 6
+
+# Training — head-only phase
+training:
+  batch_size: 32
+  epochs: 25
+  optimizer: "adam"
+  learning_rate: 0.001
+  loss: "categorical_crossentropy"
+
+# Fine-tuning phase (optional second stage)
+fine_tuning:
+  enabled: true
+  unfreeze_from_layer: 100   # unfreeze layers from this index onward
+  learning_rate: 0.0001
+  epochs: 15
+
+# Callbacks
+callbacks:
+  early_stopping:
+    patience: 7
+    monitor: "val_accuracy"
+    restore_best_weights: true
+  model_checkpoint:
+    monitor: "val_accuracy"
+    save_best_only: true
+  reduce_lr:
+    monitor: "val_loss"
+    factor: 0.5
+    patience: 3
+    min_lr: 0.000001
+
+# Data augmentation
+augmentation:
+  enabled: true
+  rotation_range: 20
+  width_shift_range: 0.2
+  height_shift_range: 0.2
+  shear_range: 0.15
+  zoom_range: 0.2
+  horizontal_flip: true
+  fill_mode: "nearest"
