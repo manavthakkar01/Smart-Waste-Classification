@@ -8,7 +8,7 @@ paths:
   processed_dir: "data/processed"
   model_dir: "models"
   outputs_dir: "outputs"
-  best_model: "models/best_model.keras"
+  best_model: "models/best_model.h5"
   class_names_file: "models/class_names.json"
   history_file: "outputs/training_history.json"
 

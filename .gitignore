@@ -82,3 +82,9 @@ logs/
 # ─── Streamlit cache ──────────────────────────────
 .streamlit/
 
+# Include required model files
+!models/best_model.keras
+!models/final_model.keras
+!models/best_model.h5
+!models/class_names.json
+!models/.gitkeep
