@@ -1,3 +1,4 @@
+
 """
 src/model.py
 MobileNetV2 transfer-learning model builder for 6-class waste classification.
@@ -12,11 +13,12 @@ Architecture
 
 Two training phases:
   Phase 1 — freeze base, train head only
-  Phase 2 — unfreeze upper N layers, fine-tune with low learning rate (optional)
+  Phase 2 — unfreeze upper N layers, fine-tune with low learning rate
 """
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Optional
 
@@ -25,6 +27,10 @@ from src.utils import ensure_dir, get_project_root, load_config, logger
 PROJECT_ROOT = get_project_root()
 
 
+# ============================================================
+# BUILD MODEL
+# ============================================================
+
 def build_model(
     num_classes: int = 6,
     config_path: str | Path | None = None,
@@ -32,105 +38,121 @@ def build_model(
 ) -> "tf.keras.Model":
     """
     Build and return the MobileNetV2 transfer-learning model.
-
-    Parameters
-    ----------
-    num_classes : number of output classes (default 6)
-    config_path : optional path to config.yaml
-    weights     : pretrained weights for the base ('imagenet' or None)
-
-    Returns
-    -------
-    Compiled tf.keras.Model ready for Phase 1 training.
     """
+
     import tensorflow as tf
-    from tensorflow.keras import layers, regularizers
+    from tensorflow.keras import layers
     from tensorflow.keras.applications import MobileNetV2
 
     cfg = load_config(config_path)
     model_cfg = cfg["model"]
     train_cfg = cfg["training"]
 
-    input_shape = tuple(model_cfg["input_shape"])          # (224, 224, 3)
+    input_shape = tuple(model_cfg["input_shape"])
     dropout_rate = model_cfg.get("dropout_rate", 0.3)
     dense_units = model_cfg.get("dense_units", 128)
 
     logger.info(
         "Building MobileNetV2 model | input_shape=%s | num_classes=%d | weights=%s",
-        input_shape, num_classes, weights
+        input_shape,
+        num_classes,
+        weights,
     )
 
-    # ── Base model ──────────────────────────────────────────
+    # Base model
     base_model = MobileNetV2(
         input_shape=input_shape,
         include_top=False,
         weights=weights,
     )
-    base_model.trainable = False  # freeze during head-training phase
 
-    # ── Classification head ─────────────────────────────────
+    base_model.trainable = False
+
+    # Classification head
     inputs = tf.keras.Input(shape=input_shape, name="input_image")
+
     x = base_model(inputs, training=False)
     x = layers.GlobalAveragePooling2D(name="global_avg_pool")(x)
-    x = layers.Dense(dense_units, activation="relu", name="head_dense")(x)
+    x = layers.Dense(
+        dense_units,
+        activation="relu",
+        name="head_dense",
+    )(x)
+
     x = layers.BatchNormalization(name="head_bn")(x)
     x = layers.Dropout(dropout_rate, name="head_dropout")(x)
-    outputs = layers.Dense(num_classes, activation="softmax", name="predictions")(x)
 
-    model = tf.keras.Model(inputs=inputs, outputs=outputs, name="SmartWasteClassifier")
+    outputs = layers.Dense(
+        num_classes,
+        activation="softmax",
+        name="predictions",
+    )(x)
 
-    # ── Compile for Phase 1 ─────────────────────────────────
-    optimizer = tf.keras.optimizers.Adam(learning_rate=train_cfg["learning_rate"])
+    model = tf.keras.Model(
+        inputs=inputs,
+        outputs=outputs,
+        name="SmartWasteClassifier",
+    )
+
+    # Compile
+    optimizer = tf.keras.optimizers.Adam(
+        learning_rate=train_cfg["learning_rate"]
+    )
+
     model.compile(
         optimizer=optimizer,
         loss=train_cfg["loss"],
         metrics=["accuracy"],
     )
 
-    logger.info("Model built and compiled. Total params: {:,}".format(model.count_params()))
+    logger.info(
+        "Model built successfully. Total params: %s",
+        f"{model.count_params():,}",
+    )
+
     return model
 
+
+# ============================================================
+# ENABLE FINE-TUNING
+# ============================================================
 
 def enable_fine_tuning(
     model: "tf.keras.Model",
     config_path: str | Path | None = None,
 ) -> "tf.keras.Model":
     """
-    Unlock the upper layers of the MobileNetV2 base and recompile
-    with a lower learning rate for Phase 2 fine-tuning.
-
-    Parameters
-    ----------
-    model       : the model returned by build_model (already trained Phase 1)
-    config_path : optional path to config.yaml
-
-    Returns
-    -------
-    The same model, now configured for fine-tuning.
+    Unlock upper MobileNetV2 layers and recompile
+    with a lower learning rate for Phase 2.
     """
+
     import tensorflow as tf
 
     cfg = load_config(config_path)
     ft_cfg = cfg["fine_tuning"]
+
     unfreeze_from = ft_cfg.get("unfreeze_from_layer", 100)
     lr = ft_cfg.get("learning_rate", 1e-4)
 
-    # The base model is the first layer of the functional model
-    base_model = model.layers[1]  # index 1 = MobileNetV2 base
+    base_model = model.layers[1]
     base_model.trainable = True
 
-    # Freeze layers before the unfreeze point
     for layer in base_model.layers[:unfreeze_from]:
         layer.trainable = False
 
-    trainable_count = sum(1 for l in base_model.layers[unfreeze_from:])
-    logger.info(
-        "Fine-tuning enabled: unfreezing %d layers from index %d onward.",
-        trainable_count, unfreeze_from
+    trainable_count = sum(
+        1 for layer in base_model.layers[unfreeze_from:]
+        if layer.trainable
     )
 
-    # Recompile with lower learning rate
+    logger.info(
+        "Fine-tuning enabled: unfreezing %d layers from index %d.",
+        trainable_count,
+        unfreeze_from,
+    )
+
     optimizer = tf.keras.optimizers.Adam(learning_rate=lr)
+
     model.compile(
         optimizer=optimizer,
         loss=cfg["training"]["loss"],
@@ -140,76 +162,126 @@ def enable_fine_tuning(
     return model
 
 
+# ============================================================
+# LOAD MODEL WITH DEPLOYMENT DIAGNOSTICS
+# ============================================================
+
 def load_model(
     model_path: str | Path | None = None,
     config_path: str | Path | None = None,
 ) -> "tf.keras.Model":
     """
-    Load and return a saved Keras model from disk.
+    Load a saved Keras model with detailed diagnostics.
 
-    Parameters
-    ----------
-    model_path  : explicit path to the .keras / .h5 file.
-                  Defaults to the value in config.yaml → paths.best_model.
-
-    Returns
-    -------
-    Loaded tf.keras.Model
-
-    Raises
-    ------
-    FileNotFoundError  If the model file does not exist.
+    Default model:
+        config.yaml -> paths.best_model
     """
+
     import tensorflow as tf
+    import keras
 
     if model_path is None:
         cfg = load_config(config_path)
         model_path = PROJECT_ROOT / cfg["paths"]["best_model"]
+
     model_path = Path(model_path)
 
+    # Check model existence
     if not model_path.exists():
         raise FileNotFoundError(
             f"Trained model not found: {model_path}\n\n"
-            "Please train the model first:\n"
-            "  python -m src.train\n\n"
-            "Or follow the README for dataset setup and training instructions."
+            "Please ensure the trained model exists."
         )
 
-    logger.info("Loading model from %s", model_path)
-    model = tf.keras.models.load_model(str(model_path))
-    logger.info("Model loaded successfully.")
-    return model
+    logger.info("=" * 60)
+    logger.info("MODEL LOADING DIAGNOSTICS")
+    logger.info("=" * 60)
 
+    # Model information
+    logger.info("Model path: %s", model_path.resolve())
+    logger.info("Model size: %s bytes", model_path.stat().st_size)
+
+    logger.info("Python TensorFlow version: %s", tf.__version__)
+    logger.info("Standalone Keras version: %s", keras.__version__)
+    logger.info("Keras backend: %s", keras.backend.backend())
+
+    # SHA256 verification (read in chunks)
+    sha256 = hashlib.sha256()
+
+    with open(model_path, "rb") as file:
+        for chunk in iter(
+            lambda: file.read(1024 * 1024),
+            b"",
+        ):
+            sha256.update(chunk)
+
+    logger.info("Model SHA256: %s", sha256.hexdigest())
+    logger.info("Starting model deserialization...")
+
+    try:
+        model = tf.keras.models.load_model(
+            str(model_path),
+            compile=False,
+        )
+
+        logger.info("MODEL LOADED SUCCESSFULLY!")
+        logger.info("Model input shape: %s", model.input_shape)
+        logger.info("Model output shape: %s", model.output_shape)
+        logger.info("Model parameters: %s", model.count_params())
+
+        logger.info("=" * 60)
+
+        return model
+
+    except Exception:
+        logger.exception("MODEL LOADING FAILED")
+        raise
+
+
+# ============================================================
+# MODEL SUMMARY
+# ============================================================
 
 def get_model_summary(model: "tf.keras.Model") -> str:
-    """Return the model summary as a string."""
+    """Return model summary as a string."""
+
     lines = []
-    model.summary(print_fn=lambda x: lines.append(x))
+
+    model.summary(
+        print_fn=lambda line: lines.append(line)
+    )
+
     return "\n".join(lines)
 
+
+# ============================================================
+# TRAINING CALLBACKS
+# ============================================================
 
 def build_callbacks(
     config_path: str | Path | None = None,
 ) -> list:
     """
-    Build and return a list of Keras training callbacks based on config.yaml.
-
-    Returns
-    -------
-    list of tf.keras.callbacks.*
+    Build training callbacks based on config.yaml.
     """
+
     import tensorflow as tf
 
     cfg = load_config(config_path)
+
     cb_cfg = cfg["callbacks"]
     paths_cfg = cfg["paths"]
 
-    model_path = ensure_dir(PROJECT_ROOT / paths_cfg["model_dir"]) / "best_model.keras"
+    model_path = (
+        ensure_dir(PROJECT_ROOT / paths_cfg["model_dir"])
+        / "best_model.keras"
+    )
 
     callbacks = []
 
     # Early stopping
     es_cfg = cb_cfg["early_stopping"]
+
     callbacks.append(
         tf.keras.callbacks.EarlyStopping(
             monitor=es_cfg["monitor"],
@@ -221,6 +293,7 @@ def build_callbacks(
 
     # Model checkpoint
     ckpt_cfg = cb_cfg["model_checkpoint"]
+
     callbacks.append(
         tf.keras.callbacks.ModelCheckpoint(
             filepath=str(model_path),
@@ -230,8 +303,9 @@ def build_callbacks(
         )
     )
 
-    # Reduce LR on plateau
+    # Reduce learning rate
     lr_cfg = cb_cfg["reduce_lr"]
+
     callbacks.append(
         tf.keras.callbacks.ReduceLROnPlateau(
             monitor=lr_cfg["monitor"],
@@ -242,8 +316,11 @@ def build_callbacks(
         )
     )
 
-    # TensorBoard logging (optional)
-    log_dir = ensure_dir(PROJECT_ROOT / "outputs" / "tensorboard_logs")
+    # TensorBoard
+    log_dir = ensure_dir(
+        PROJECT_ROOT / "outputs" / "tensorboard_logs"
+    )
+
     callbacks.append(
         tf.keras.callbacks.TensorBoard(
             log_dir=str(log_dir),
