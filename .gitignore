@@ -47,9 +47,25 @@ models/*.pkl
 !models/class_names.json
 !models/.gitkeep
 
+# # ─── Outputs ──────────────────────────────────────
+# outputs/**
+# !outputs/.gitkeep
+
 # ─── Outputs ──────────────────────────────────────
 outputs/**
+!outputs/
 !outputs/.gitkeep
+!outputs/training_history.json
+!outputs/training_summary.json
+!outputs/class_distribution.png
+!outputs/training_curves.png
+!outputs/evaluation/
+outputs/evaluation/*
+!outputs/evaluation/evaluation_summary.json
+!outputs/evaluation/classification_report.txt
+!outputs/evaluation/confusion_matrix.png
+!outputs/evaluation/confusion_matrix_normalised.png
+!outputs/evaluation/roc_curves.png
 
 # ─── Jupyter & notebooks ──────────────────────────
 .ipynb_checkpoints/
