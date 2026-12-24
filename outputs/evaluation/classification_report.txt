@@ -1,0 +1,31 @@
+Smart Waste Classification — Evaluation Report
+============================================================
+
+Test Accuracy  : 0.8780
+Macro F1       : 0.8326
+Weighted F1    : 0.8755
+Macro Precision: 0.8427
+Macro Recall   : 0.8266
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   cardboard       0.95      0.95      0.95        60
+       glass       0.86      0.93      0.90        75
+       metal       0.88      0.85      0.87        61
+       paper       0.91      0.90      0.90        89
+     plastic       0.85      0.88      0.86        72
+       trash       0.60      0.45      0.51        20
+
+    accuracy                           0.88       377
+   macro avg       0.84      0.83      0.83       377
+weighted avg       0.87      0.88      0.88       377
+
+
+Per-Class ROC-AUC:
+  cardboard   : 0.9977
+  glass       : 0.9872
+  metal       : 0.9746
+  paper       : 0.9876
+  plastic     : 0.9707
+  trash       : 0.9213

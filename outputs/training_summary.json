@@ -1,0 +1,17 @@
+{
+  "phase1_epochs_run": 30,
+  "phase1_best_val_accuracy": 0.9151193499565125,
+  "phase1_best_val_loss": 0.281324565410614,
+  "fine_tuning_enabled": true,
+  "class_names": [
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "trash"
+  ],
+  "num_classes": 6,
+  "phase2_epochs_run": 15,
+  "phase2_best_val_accuracy": 0.9151193499565125
+}
