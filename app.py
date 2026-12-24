@@ -54,8 +54,34 @@ st.markdown(
     """
     <style>
     /* ── Global ── */
+    :root {
+        --text-color: #1f2933;
+        --secondary-text-color: #4b5563;
+    }
     [data-testid="stAppViewContainer"] {
         background: #f8fffe;
+        color: #1f2933;
+    }
+    [data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] {
+        color: #1f2933;
+    }
+    [data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] {
+        color: #4b5563;
+    }
+    [data-testid="stAppViewContainer"] [data-testid="stWidgetLabel"] {
+        color: #1f2933;
+    }
+    [data-testid="stAlert"],
+    [data-testid="stAlert"] * {
+        color: #1f2933 !important;
+    }
+    [data-testid="stAppViewContainer"] input,
+    [data-testid="stAppViewContainer"] textarea {
+        color: #1f2933;
+    }
+    [data-testid="stAppViewContainer"] input::placeholder,
+    [data-testid="stAppViewContainer"] textarea::placeholder {
+        color: #5f6b66;
     }
     [data-testid="stSidebar"] {
         background: linear-gradient(180deg, #1a4731 0%, #2d7a4f 100%);
@@ -70,8 +96,8 @@ st.markdown(
 
     /* ── Headers ── */
     h1 { color: #1a4731; font-weight: 800; }
-    h2 { color: #2d7a4f; font-weight: 700; }
-    h3 { color: #388e3c; font-weight: 600; }
+    h2 { color: #1f5f3d; font-weight: 700; }
+    h3 { color: #1f5f3d; font-weight: 600; }
 
     /* ── Metric cards ── */
     .metric-card {
@@ -89,7 +115,7 @@ st.markdown(
     }
     .metric-label {
         font-size: 0.85rem;
-        color: #666;
+        color: #4b5563;
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
@@ -126,7 +152,7 @@ st.markdown(
         font-size: 0.85rem; font-weight: 600;
     }
     .status-warn {
-        background: #fff8e1; color: #f57f17;
+        background: #fff8e1; color: #8a5a00;
         padding: 4px 12px; border-radius: 12px;
         font-size: 0.85rem; font-weight: 600;
     }
@@ -382,7 +408,7 @@ if page == "🏠 Home":
                 <div class="category-card" style="border-top: 4px solid {color};">
                   <div class="category-icon">{icon}</div>
                   <div class="category-name">{cat.capitalize()}</div>
-                  <div style="font-size:0.72rem; color:#888; margin-top:4px;">{disposal}</div>
+                  <div style="font-size:0.72rem; color:#4b5563; margin-top:4px;">{disposal}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -466,7 +492,7 @@ elif page == "🔍 Classify Image":
             try:
                 from PIL import Image
                 img_pil = Image.open(uploaded_file).convert("RGB")
-                st.image(img_pil, use_container_width=True, caption=uploaded_file.name)
+                st.image(img_pil, use_column_width=True, caption=uploaded_file.name)
                 w, h = img_pil.size
                 st.caption(f"Dimensions: {w} × {h} px  |  Size: {uploaded_file.size // 1024} KB")
             except Exception as exc:
@@ -565,7 +591,7 @@ elif page == "🔍 Classify Image":
         # Empty state
         st.markdown(
             """
-            <div style="text-align:center; padding: 60px 20px; color:#888;">
+            <div style="text-align:center; padding: 60px 20px; color:#4b5563;">
               <div style="font-size:4rem;">📁</div>
               <div style="font-size:1.1rem; margin-top:12px;">Upload a waste image to get started</div>
               <div style="font-size:0.85rem; margin-top:6px;">
@@ -606,7 +632,7 @@ elif page == "📷 Webcam":
             st.markdown("#### 📷 Captured Frame")
             from PIL import Image as PILImage
             img_pil = PILImage.open(cam_image).convert("RGB")
-            st.image(img_pil, use_container_width=True)
+            st.image(img_pil, use_column_width=True)
 
         with col_cam_result:
             st.markdown("#### 🧠 Classification Result")
@@ -743,7 +769,7 @@ elif page == "📊 Model Evaluation":
         root = get_project_root()
         cm_path = root / "outputs" / "evaluation" / "confusion_matrix_normalised.png"
         if cm_path.exists():
-            st.image(str(cm_path), caption="Normalised Confusion Matrix", use_container_width=True)
+            st.image(str(cm_path), caption="Normalised Confusion Matrix", use_column_width=True)
         else:
             cm_data = eval_summary.get("confusion_matrix")
             if cm_data:
@@ -770,7 +796,7 @@ elif page == "📊 Model Evaluation":
         if roc_path.exists():
             st.markdown("---")
             st.markdown("### 📈 ROC Curves")
-            st.image(str(roc_path), caption="One-vs-Rest ROC Curves", use_container_width=True)
+            st.image(str(roc_path), caption="One-vs-Rest ROC Curves", use_column_width=True)
 
         roc_scores = eval_summary.get("roc_auc", {})
         if roc_scores:
@@ -793,7 +819,7 @@ elif page == "📊 Model Evaluation":
             pass
 
         if curves_path and curves_path.exists():
-            st.image(str(curves_path), caption="Training & Validation Curves", use_container_width=True)
+            st.image(str(curves_path), caption="Training & Validation Curves", use_column_width=True)
         else:
             try:
                 import plotly.graph_objects as go
@@ -840,7 +866,7 @@ elif page == "📊 Model Evaluation":
     if dist_path and dist_path.exists():
         st.markdown("---")
         st.markdown("### 📊 Dataset Class Distribution")
-        st.image(str(dist_path), caption="Class Distribution", use_container_width=True)
+        st.image(str(dist_path), caption="Class Distribution", use_column_width=True)
 
 # ─────────────────────────────────────────────────────────────
 # ── PAGE: PREDICTION HISTORY ─────────────────────────────────
@@ -856,7 +882,7 @@ elif page == "📜 Prediction History":
     if not history_entries:
         st.markdown(
             """
-            <div style="text-align:center; padding: 60px; color:#888;">
+            <div style="text-align:center; padding: 60px; color:#4b5563;">
               <div style="font-size:3.5rem;">📋</div>
               <div style="margin-top:12px;">No predictions yet this session.</div>
               <div style="font-size:0.85rem; margin-top:6px;">

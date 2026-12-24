@@ -290,10 +290,10 @@ def format_confidence(confidence: float) -> str:
 def get_confidence_color(confidence: float) -> str:
     """Return a hex colour string based on confidence level."""
     if confidence >= 0.85:
-        return "#28a745"   # green — high confidence
+        return "#1f7a3d"   # green — high confidence
     if confidence >= 0.60:
-        return "#ffc107"   # amber — medium confidence
-    return "#dc3545"        # red — low confidence
+        return "#8a5a00"   # amber — medium confidence
+    return "#b42332"        # red — low confidence
 
 
 def get_confidence_label(confidence: float) -> str:

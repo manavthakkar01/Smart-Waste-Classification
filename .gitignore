@@ -18,15 +18,33 @@ env/
 ENV/
 
 # ─── Dataset & large files ────────────────────────
+# data/raw/**
+# data/processed/**
+# !data/raw/.gitkeep
+# !data/processed/.gitkeep
+
+# ─── Dataset & large files ────────────────────────
+data/garbage/
 data/raw/**
 data/processed/**
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
 # ─── Trained model weights ────────────────────────
+# models/*.keras
+# models/*.h5
+# models/*.pkl
+# !models/.gitkeep
+
+# ─── Trained model weights ────────────────────────
 models/*.keras
 models/*.h5
 models/*.pkl
+
+# Include required model files
+!models/best_model.keras
+!models/final_model.keras
+!models/class_names.json
 !models/.gitkeep
 
 # ─── Outputs ──────────────────────────────────────
@@ -63,3 +81,4 @@ logs/
 
 # ─── Streamlit cache ──────────────────────────────
 .streamlit/
+
